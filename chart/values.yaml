@@ -1,0 +1,7 @@
+envUrl: http://env-app:8080/jobs.env
+revision: initial
+images:
+  jenkins: env-jenkins:lab
+  env-app: env-app:lab
+  java: env-java:lab
+  python: python:lab

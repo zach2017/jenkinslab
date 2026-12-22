@@ -1,0 +1,2 @@
+<?jelly escape-by-default='true'?>
+<div>Loads shared LAB_ job defaults from the file specified by the controller's lab.env.url JVM property.</div>

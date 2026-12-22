@@ -1,0 +1,17 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.5.3'
+}
+repositories { mavenCentral() }
+java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+dependencies {
+    implementation platform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES)
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+test {
+    useJUnitPlatform()
+    environment 'CHECK_JOB_ENV', System.getenv('CHECK_JOB_ENV') ?: 'false'
+}
+bootJar { archiveFileName = 'service.jar' }

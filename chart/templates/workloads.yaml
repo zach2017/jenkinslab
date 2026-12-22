@@ -1,0 +1,89 @@
+{{- range $name, $image := .Values.images }}
+{{- $controller := eq $name "jenkins" }}
+{{- $app := eq $name "env-app" }}
+{{- if or $controller $app }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+spec:
+  selector: {app: {{ $name }}}
+  ports:
+    - {name: http, port: 8080, targetPort: 8080}
+{{- end }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: {{ $name }}}
+  template:
+    metadata:
+      labels: {app: {{ $name }}}
+      annotations:
+        lab/revision: {{ $.Values.revision | quote }}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: {{ $name }}
+          image: {{ $image | quote }}
+          imagePullPolicy: Never
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: ["ALL"]}
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {cpu: "2", memory: {{ if $app }}768Mi{{ else }}2Gi{{ end }}}
+          {{- if or $controller $app }}
+          readinessProbe:
+            httpGet:
+              path: {{ if $app }}/jobs.env{{ else }}/login{{ end }}
+              port: 8080
+            periodSeconds: 5
+            timeoutSeconds: 3
+          {{- end }}
+          {{- if $controller }}
+          env:
+            - name: JAVA_OPTS
+              value: {{ printf "-Djenkins.install.runSetupWizard=false -Dlab.env.url=%s" $.Values.envUrl | quote }}
+          volumeMounts:
+            - {name: home, mountPath: /var/jenkins_home}
+            - {name: admin, mountPath: /run/secrets, readOnly: true}
+            - {name: java-key, mountPath: /pair/java}
+            - {name: python-key, mountPath: /pair/python}
+          {{- else if $app }}
+          volumeMounts:
+            - {name: config, mountPath: /config, readOnly: true}
+          {{- else }}
+          env:
+            - {name: WORKER, value: {{ $name }}-worker}
+          volumeMounts:
+            - {name: key, mountPath: /pair, readOnly: true}
+          {{- end }}
+      volumes:
+        {{- if $controller }}
+        - name: admin
+          secret: {secretName: lab-admin, defaultMode: 0440}
+        {{- range $volume := list "home" "java-key" "python-key" }}
+        - name: {{ $volume }}
+          persistentVolumeClaim: {claimName: {{ $volume }}}
+        {{- end }}
+        {{- else if $app }}
+        - name: config
+          configMap: {name: job-defaults}
+        {{- else }}
+        - name: key
+          persistentVolumeClaim: {claimName: {{ $name }}-key, readOnly: true}
+        {{- end }}
+{{- end }}

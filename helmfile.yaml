@@ -1,0 +1,6 @@
+releases:
+  - name: lab
+    namespace: env-lab
+    chart: ./chart
+    wait: true
+    timeout: 420

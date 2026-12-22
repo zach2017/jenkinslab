@@ -1,0 +1,37 @@
+name: env-lab
+services:
+  env-app:
+    build: {context: ., target: app}
+    image: env-app:lab
+    volumes:
+      - ./chart/jobs.env:/config/jobs.env:ro
+  jenkins:
+    build: {context: ., target: controller}
+    image: env-jenkins:lab
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on: [env-app]
+    environment:
+      JAVA_OPTS: "-Djenkins.install.runSetupWizard=false -Dlab.env.url=${ENV_URL:-http://env-app:8080/jobs.env}"
+    volumes:
+      - home:/var/jenkins_home
+      - ./.local/admin:/run/secrets/admin:ro
+      - java-key:/pair/java
+      - python-key:/pair/python
+  java:
+    build: {context: ., target: java}
+    image: env-java:lab
+    restart: unless-stopped
+    depends_on: [jenkins]
+    environment: {WORKER: java-worker}
+    volumes: ["java-key:/pair:ro"]
+  python:
+    build: {context: ., target: python}
+    image: python:lab
+    restart: unless-stopped
+    depends_on: [jenkins]
+    environment: {WORKER: python-worker}
+    volumes: ["python-key:/pair:ro"]
+volumes:
+  home: {}
+  java-key: {}
+  python-key: {}

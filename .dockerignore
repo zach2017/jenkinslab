@@ -1,0 +1,12 @@
+**
+!app/
+!app/**
+!plugin/
+!plugin/**
+!controller/
+!controller/**
+!agent/
+!agent/**
+**/.gradle
+**/build
+**/target

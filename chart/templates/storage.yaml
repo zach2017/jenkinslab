@@ -1,0 +1,20 @@
+{{- range $name, $size := dict "home" "4Gi" "java-key" "16Mi" "python-key" "16Mi" }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ $name }}
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: {{ $size }}
+{{- end }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: job-defaults
+data:
+  jobs.env: |
+{{ .Files.Get "jobs.env" | indent 4 }}

@@ -1,0 +1,4 @@
+apiVersion: v2
+name: env-lab
+version: 1.0.0
+description: Single-node Jenkins lab with two inbound workers
