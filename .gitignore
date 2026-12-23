@@ -4,3 +4,4 @@ build/
 target/
 __pycache__/
 .env
+*.class

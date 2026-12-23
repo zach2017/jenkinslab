@@ -8,7 +8,7 @@
   </parent>
   <groupId>dev.lab</groupId>
   <artifactId>network-env</artifactId>
-  <version>1.0.0</version>
+  <version>1.1.0</version>
   <packaging>hpi</packaging>
   <build><finalName>network-env</finalName></build>
   <name>Network Environment</name>
@@ -16,9 +16,11 @@
     <jenkins.version>2.504.3</jenkins.version>
   </properties>
   <repositories>
+    <repository><id>central</id><url>https://repo.maven.apache.org/maven2/</url></repository>
     <repository><id>repo.jenkins-ci.org</id><url>https://repo.jenkins-ci.org/public/</url></repository>
   </repositories>
   <pluginRepositories>
+    <pluginRepository><id>central</id><url>https://repo.maven.apache.org/maven2/</url></pluginRepository>
     <pluginRepository><id>repo.jenkins-ci.org</id><url>https://repo.jenkins-ci.org/public/</url></pluginRepository>
   </pluginRepositories>
 </project>

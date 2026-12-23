@@ -11,6 +11,8 @@ USER jenkins
 RUN jenkins-plugin-cli --plugins gradle workflow-aggregator
 COPY --from=plugin --chown=1000:1000 /build/target/network-env.hpi /usr/share/jenkins/ref/plugins/network-env.jpi.override
 COPY --chown=1000:1000 controller/init.groovy /usr/share/jenkins/ref/init.groovy.d/10-lab.groovy.override
+COPY --chown=1000:1000 Jenkinsfile /opt/lab/Jenkinsfile
+COPY --chown=1000:1000 controller/pipeline.groovy /usr/share/jenkins/ref/init.groovy.d/20-pipeline.groovy.override
 ENV ADMIN_FILE=/run/secrets/admin PAIR_ROOT=/pair
 
 FROM gradle:8.14.3-jdk21 AS tested

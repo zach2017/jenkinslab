@@ -28,10 +28,9 @@ values = dict(line.split("=", 1) for line in pathlib.Path(os.getenv("EXPECTED", 
               if line.startswith("LAB_"))
 crumb = api("/crumbIssuer")
 headers = {crumb["crumbRequestField"]: crumb["crumb"]}
-for label in os.getenv("TEST_LABELS", "java python").split():
-    node = label + "-worker"
-    wait_for(lambda: not api("/computer/" + node)["offline"], node)
-    job = "/job/verify-" + label
+
+
+def run_job(job):
     with request(job + "/build?delay=0sec", b"", headers) as result:
         assert result.status == 201, result.status
         queue = urllib.parse.urlparse(result.headers["Location"]).path.rstrip("/")
@@ -40,7 +39,23 @@ for label in os.getenv("TEST_LABELS", "java python").split():
     status = wait_for(lambda: api(build).get("result"), build)
     with request(build + "/consoleText") as reply:
         log = reply.read().decode()
+    if status != "SUCCESS":
+        raise SystemExit(f"Check {base}{build}/console for job failure ({status})")
+    return build, log
+
+
+for label in os.getenv("TEST_LABELS", "java python").split():
+    node = label + "-worker"
+    wait_for(lambda: not api("/computer/" + node)["offline"], node)
+    job = "/job/verify-" + label
+    build, log = run_job(job)
     marker = "ENV_OK " + node + " " + " ".join(values["LAB_" + k] for k in ("TEAM", "STAGE", "REVISION"))
-    if status != "SUCCESS" or marker not in log.splitlines():
-        raise SystemExit(f"Check {base}{build}/console for build or environment mismatch ({status})")
+    if marker not in log.splitlines():
+        raise SystemExit(f"Check {base}{build}/console for environment mismatch")
     print(build, "PASS", node, flush=True)
+
+if "TEST_LABELS" not in os.environ:
+    build, log = run_job("/job/verify-network-pipeline")
+    if log.count("Required network environment variables are present.") < 2:
+        raise SystemExit(f"Expected the network-env check on both agents in {base}{build}/console")
+    print(build, "PASS requireNetworkEnv on both workers", flush=True)

@@ -26,6 +26,6 @@ set -eu
 printf 'Team %s is building for %s\n' "$LAB_TEAM" "$LAB_STAGE"
 ```
 
-Unlabelled jobs can run on either worker. Use the python label for Python-specific jobs. For a Pipeline, create a Pipeline job and paste the supplied Jenkinsfile as a Pipeline script. It selects a different worker for each stage. The two built-in verification jobs use Freestyle so they test core environment injection independently of Pipeline syntax.
+Unlabelled jobs can run on either worker. Use the python label for Python-specific jobs. For a Pipeline, create a Pipeline job and paste the supplied Jenkinsfile as a Pipeline script. It selects a different worker for each stage. The two original verification jobs use Freestyle so they test core environment injection independently of Pipeline syntax.
 
-The startup hook only creates missing sample jobs. If you edit the hook's job definitions later, remove just the old sample jobs in Jenkins and restart to recreate them. The included prebuilt HPI is for inspection or a separate lab controller. Set the JVM property before installing it. With no URL the plugin will fail environment lookups.
+The startup hook only creates missing Freestyle jobs. The managed verify-network-pipeline job refreshes its Jenkinsfile at restart. See [reusing the plugin](pipeline.md) for details. If you edit the hook's job definitions later, remove just the old sample jobs in Jenkins and restart to recreate them. The included prebuilt HPI is for inspection or a separate lab controller. Set the JVM property before installing it. With no URL the plugin will fail environment lookups.

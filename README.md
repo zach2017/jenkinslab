@@ -4,6 +4,10 @@ A single network file supplies job defaults to a Java 21 worker and a Python wor
 
 The main deployment runs in a single-node kind cluster inside Docker. Docker Compose can run the same four images directly. Pick one mode at a time if you want to use port 8080.
 
+## Use the plugin in another job
+
+Add `requireNetworkEnv 'LAB_TEAM, LAB_STAGE'` inside a stage with an agent. All builds still inherit the defaults automatically. See [Pipeline examples and upgrade steps](docs/pipeline.md).
+
 ## Start with kind
 
 Use a trusted local workstation with Bash, Docker running Linux containers, Docker Compose v2, kind, kubectl, Helm 3, Python 3, curl and OpenSSL. On Windows use WSL2 with Docker integration. Allow roughly 6–8 GB of Docker memory and internet access for the first build. No host JDK is needed for the Docker path.
@@ -16,9 +20,9 @@ chmod +x scripts/*.sh
 ./scripts/06-open.sh
 ```
 
-Setup builds and tests the images, creates the cluster, loads the images into kind, installs the chart and runs two jobs. The last command keeps a local port-forward open. Visit [Jenkins](http://127.0.0.1:8080), sign in as **admin** and read the generated password in a second terminal with `cat .local/admin`. Stop forwarding with Ctrl+C. The cluster stays up.
+Setup builds and tests the images, creates the cluster, loads the images into kind, installs the chart and runs two Freestyle jobs and one Pipeline. The last command keeps a local port-forward open. Visit [Jenkins](http://127.0.0.1:8080), sign in as **admin** and read the generated password in a second terminal with `cat .local/admin`. Stop forwarding with Ctrl+C. The cluster stays up.
 
-A successful test prints both job paths with their build numbers, followed by `PASS java-worker` and `PASS python-worker`. Look under each job's Console Output for a line like `ENV_OK java-worker platform development one`. Only use public job defaults. These three values appear in build logs.
+A successful test prints the two Freestyle job paths with their build numbers, followed by `PASS java-worker` and `PASS python-worker`. Look under each job's Console Output for a line like `ENV_OK java-worker platform development one`. The Pipeline check also prints `PASS requireNetworkEnv on both workers`. Only use public job defaults. These three values appear in build logs.
 
 ## Run individual phases
 
@@ -30,7 +34,7 @@ A successful test prints both job paths with their build numbers, followed by `P
 | 02-cluster.sh | Create env-lab and its private kubeconfig or reuse this folder's cluster |
 | 03-load.sh | Copy images into the kind node without a registry |
 | 04-deploy.sh | Create the namespace and admin Secret, then install or upgrade the Helm release |
-| 05-test.sh kind | Temporarily forward port 18080 and verify both live jobs |
+| 05-test.sh kind | Temporarily forward port 18080 and verify all three jobs |
 | 06-open.sh | Forward Jenkins to local port 8080 |
 | 07-status.sh | Inspect pods, claims, events and recent logs |
 | 08-uninstall.sh --delete-data | Remove the release, controller data claims and admin Secret. Keep kind |
@@ -80,4 +84,3 @@ Pass the address again on each redeploy or export ENV_URL. Omitting both restore
 - [Controller and workers](docs/jenkins.md) covers images, plugins, credentials and example jobs.
 - [Cluster and operations](docs/operations.md) covers Helm, storage, updates and troubleshooting.
 - [Verification record](docs/verification.md) describes the checks performed before packaging.
-# jenkinslab
