@@ -14,7 +14,7 @@ The [Helm](https://helm.sh/docs/) chart creates four Deployments, two internal S
 
 Jenkins home holds jobs, accounts and settings. Two small claims hold one connection key each. Each claim is shared between the controller and one worker on the same node. This ReadWriteOnce layout assumes single-node kind and its default storage class. Recreate updates avoid duplicate workers with the same name. Upgrades interrupt work. Wait for important jobs to finish.
 
-The containers run as UID 1000 without extra Linux capabilities or Kubernetes service account tokens. The chart uses imagePullPolicy Never because the local images must be loaded into kind first. After changing code run phases 01, 03, 04 and 05. Phase 04 changes a pod annotation to restart the deployments even if tags are unchanged.
+The application containers run as UID 1000 with Linux capabilities dropped and service account tokens disabled. The rootless BuildKit sidecar uses separate security settings described in the image job guide. The chart uses imagePullPolicy Never because the local images must be loaded into kind first. After changing code run phases 01, 03, 04 and 05. Phase 04 changes a pod annotation to restart the deployments even if tags are unchanged.
 
 The optional helmfile.yaml describes the same release. After the standard setup has created the Secret and loaded the images, you can run the following with Helmfile installed. This uses chart defaults, including the internal file address.
 

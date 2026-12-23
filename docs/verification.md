@@ -1,6 +1,12 @@
 # Verification record
 
-## Passed before packaging
+## Image job update
+
+- Four Python tests checked source selection, repository file restrictions, build arguments and archive metadata rejection. Compose validation, Helm rendering and strict schema validation of all ten Kubernetes resources passed.
+- Local Jenkins loaded the image job and ran it on a real Python agent against the Spring endpoint. A second run used Pipeline from SCM and a local Git server. The checkout changed only LAB_IMAGE_VERSION from 1.0.0 to 2.0.0. Jenkins archived artifacts and the verifier checked the downloaded SHA-256.
+- Both runs used a buildctl test double that checked the arguments and supplied a synthetic archive. The environment denied Unix socket creation and had no Docker daemon. A real image build, container startup and execution, and a live external GitHub source were not verified. No test archive is shipped.
+
+## Previous plugin verification
 
 - Maven 3.9.9 and JDK 21 built the plugin from a clean target. Three network file tests, three required-variable tests and five Jenkins-generated checks passed. The copy in dist is the tested artifact. From dist, run `shasum -a 256 -c SHA256SUMS` to verify it.
 - Gradle 8.14.3 built the Spring Boot executable JAR and ran the file test. The job environment test activates inside the Java verification job and Pipeline. Both application tests then passed with zero skips.

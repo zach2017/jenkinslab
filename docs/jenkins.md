@@ -1,12 +1,13 @@
 # Controller and workers
 
-The Dockerfile has separate build targets. Maven packages network-env.hpi and runs the plugin tests. The controller copies that file into the reference plugins directory as a JPI and installs the Jenkins Gradle and Pipeline plugins. The application stage uses Gradle to build the Spring Boot JAR, then copies just the JAR into a Java runtime.
+The Dockerfile has separate build targets. Maven packages network-env.hpi and runs the plugin tests. The controller copies that file into the reference plugins directory as a JPI and installs the Jenkins Gradle, Git and Pipeline plugins. The application stage uses Gradle to build the Spring Boot JAR, then copies just the JAR into a Java runtime.
 
 | Image | Role | Where to look |
 | --- | --- | --- |
 | env-jenkins:lab | Controller with zero executors | controller/init.groovy |
 | env-app:lab | Spring file server | app/src/main/java/dev/lab/EnvApp.java |
 | env-java:lab | Java 21, Gradle, sample source and cached dependencies | Dockerfile tested and java stages |
+| env-builder:lab | Rootless Dockerfile builder accessed through a shared Unix socket | Dockerfile builder stage |
 | python:lab | Same Java worker plus Python 3, python and venv | Dockerfile python stage |
 
 The local python:lab tag is built from this project. It includes Java because [Jenkins Remoting](https://www.jenkins.io/doc/book/using/using-agents/) uses Java even for a Python job. The Gradle plugin integrates Gradle with Jenkins. The agent image provides the Gradle executable. The example calls it directly and runs offline against dependencies cached when building the image.

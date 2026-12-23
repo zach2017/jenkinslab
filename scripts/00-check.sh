@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 source "$(dirname "$0")/common.sh"
+bash scripts/check-context.sh
 for cmd in docker openssl curl python3; do command -v "$cmd"; done
 docker info >/dev/null
 docker compose version

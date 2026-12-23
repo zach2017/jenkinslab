@@ -17,5 +17,12 @@ elif [[ $1 == compose ]]; then
 else
   exit 2
 fi
+mode=${1:-kind}
+if [[ -z ${EXPECTED:-} && -f ".local/$mode-source" ]]; then
+  case "$(cat ".local/$mode-source")" in
+    remote) export REMOTE_DEFAULTS=1 ;;
+    repo) export EXPECTED=".local/$mode-expected.env" ;;
+  esac
+fi
 ready
 python3 scripts/verify.py

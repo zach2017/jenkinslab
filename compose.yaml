@@ -4,7 +4,7 @@ services:
     build: {context: ., target: app}
     image: env-app:lab
     volumes:
-      - ./chart/jobs.env:/config/jobs.env:ro
+      - ${LAB_FILE:-./chart/jobs.env}:/config/jobs.env:ro
   jenkins:
     build: {context: ., target: controller}
     image: env-jenkins:lab
@@ -24,14 +24,30 @@ services:
     depends_on: [jenkins]
     environment: {WORKER: java-worker}
     volumes: ["java-key:/pair:ro"]
+  builder:
+    image: env-builder:lab
+    build: {context: ., target: builder}
+    restart: unless-stopped
+    security_opt: ["seccomp=unconfined", "apparmor=unconfined"]
+    command: ["--addr=unix:///lab-socket/buildkitd.sock", "--oci-worker-no-process-sandbox", "--oci-worker-snapshotter=native"]
+    volumes:
+      - build-socket:/lab-socket
+    healthcheck:
+      test: ["CMD", "buildctl", "--addr", "unix:///lab-socket/buildkitd.sock", "debug", "workers"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
   python:
     build: {context: ., target: python}
     image: python:lab
     restart: unless-stopped
-    depends_on: [jenkins]
+    depends_on:
+      builder: {condition: service_healthy}
+      jenkins: {condition: service_started}
     environment: {WORKER: python-worker}
-    volumes: ["python-key:/pair:ro"]
+    volumes: ["python-key:/pair:ro", "build-socket:/lab-socket:ro"]
 volumes:
   home: {}
   java-key: {}
   python-key: {}
+  build-socket: {}

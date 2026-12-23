@@ -8,10 +8,11 @@ FROM jenkins/jenkins:lts-jdk21 AS controller
 USER root
 RUN mkdir -p /pair/java /pair/python && chown -R 1000:1000 /pair
 USER jenkins
-RUN jenkins-plugin-cli --plugins gradle workflow-aggregator
+RUN jenkins-plugin-cli --plugins gradle workflow-aggregator git
 COPY --from=plugin --chown=1000:1000 /build/target/network-env.hpi /usr/share/jenkins/ref/plugins/network-env.jpi.override
 COPY --chown=1000:1000 controller/init.groovy /usr/share/jenkins/ref/init.groovy.d/10-lab.groovy.override
 COPY --chown=1000:1000 Jenkinsfile /opt/lab/Jenkinsfile
+COPY --chown=1000:1000 image/Jenkinsfile /opt/lab/Image.Jenkinsfile
 COPY --chown=1000:1000 controller/pipeline.groovy /usr/share/jenkins/ref/init.groovy.d/20-pipeline.groovy.override
 ENV ADMIN_FILE=/run/secrets/admin PAIR_ROOT=/pair
 
@@ -36,7 +37,15 @@ COPY --chmod=755 agent/start.sh /opt/start.sh
 WORKDIR /home/jenkins/agent
 ENTRYPOINT ["/opt/start.sh"]
 
+FROM moby/buildkit:v0.24.0-rootless AS builder
+USER root
+RUN mkdir -p /lab-socket && chown 1000:1000 /lab-socket
+USER 1000:1000
+
 FROM java AS python
 USER root
-RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-venv python-is-python3 && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends python3 git python3-venv python-is-python3 && rm -rf /var/lib/apt/lists/*
 USER gradle
+COPY --from=builder /usr/bin/buildctl /usr/local/bin/buildctl
+COPY image/ /opt/lab-image/
+ENV BUILDKIT_HOST=unix:///lab-socket/buildkitd.sock

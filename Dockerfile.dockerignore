@@ -1,0 +1,22 @@
+# This visible file travels with Dockerfile when copying the project on macOS.
+# Only send build inputs. Exclude local passwords, kubeconfig and generated data.
+**
+!app/
+!app/**
+!plugin/
+!plugin/**
+!controller/
+!controller/**
+!agent/
+!agent/**
+!Jenkinsfile
+!image/
+!image/**
+!image/Jenkinsfile
+**/.gradle
+**/build
+**/target
+**/__pycache__
+**/.git
+**/.env
+**/.local

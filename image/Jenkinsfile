@@ -1,0 +1,47 @@
+// The managed job uses controller defaults. In Pipeline from SCM, optionally
+// select a relative file from the current commit for this build only.
+pipeline {
+    agent { label 'python' }
+    options {
+        skipDefaultCheckout(true)
+        disableConcurrentBuilds()
+        timeout(time: 12, unit: 'MINUTES')
+        buildDiscarder(logRotator(numToKeepStr: '10', artifactNumToKeepStr: '3'))
+    }
+    parameters {
+        string(name: 'REPO_ENV_FILE', defaultValue: '',
+               description: 'Leave blank for global defaults. Pipeline from SCM only: use a relative file such as chart/jobs.env.')
+    }
+    stages {
+        stage('Build Dockerfile') {
+            steps {
+                deleteDir()
+                script {
+                    def overrides = []
+                    if (params.REPO_ENV_FILE?.trim()) {
+                        dir('checkout') {
+                            checkout scm
+                            withEnv(["CI_REPO_FILE=${params.REPO_ENV_FILE}"]) {
+                                def lines = sh(returnStdout: true, script: '''
+                                    set -eu
+                                    JOB_REPO_ROOT="$PWD" python3 /opt/lab-image/source.py "repo:$CI_REPO_FILE"
+                                ''')
+                                overrides = lines.readLines()
+                            }
+                        }
+                    }
+                    withEnv(overrides) {
+                        requireNetworkEnv 'LAB_BASE_IMAGE, LAB_BASE_VERSION, LAB_IMAGE_REF, LAB_IMAGE_VERSION'
+                        sh 'python3 /opt/lab-image/build.py'
+                    }
+                }
+            }
+        }
+        stage('Archive verified image') {
+            steps {
+                archiveArtifacts artifacts: 'image.tar,image.json,SHA256SUMS', fingerprint: true
+            }
+        }
+    }
+    post { always { deleteDir() } }
+}

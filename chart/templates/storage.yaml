@@ -17,4 +17,4 @@ metadata:
   name: job-defaults
 data:
   jobs.env: |
-{{ .Files.Get "jobs.env" | indent 4 }}
+{{ (.Values.jobDefaults | default (.Files.Get "jobs.env")) | indent 4 }}

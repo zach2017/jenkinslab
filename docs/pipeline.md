@@ -47,4 +47,4 @@ On a separate Jenkins controller, use Jenkins 2.504.3 or a newer compatible rele
 
 ## Verify
 
-The default scripts/05-test.sh run checks two Freestyle jobs and the managed Pipeline. To try the failure path in a copy, require LAB_ABSENT while that name is missing from the file. Check that the following command never runs. Restore the real list afterward.
+The default scripts/05-test.sh run checks two Freestyle jobs and both managed Pipelines. To try the failure path in a copy, require LAB_ABSENT while that name is missing from the file. Check that the following command never runs. Restore the real list afterward.

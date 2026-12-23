@@ -71,7 +71,36 @@ spec:
           volumeMounts:
             - {name: key, mountPath: /pair, readOnly: true}
           {{- end }}
+            {{- if eq $name "python" }}
+            - {name: socket, mountPath: /lab-socket, readOnly: true}
+            {{- end }}
+        {{- if eq $name "python" }}
+        - name: buildkit
+          image: {{ $.Values.builderImage | quote }}
+          imagePullPolicy: Never
+          args: ["--addr=unix:///lab-socket/buildkitd.sock", "--oci-worker-no-process-sandbox", "--oci-worker-snapshotter=native"]
+          securityContext:
+            runAsUser: 1000
+            runAsGroup: 1000
+            seccompProfile: {type: Unconfined}
+            appArmorProfile: {type: Unconfined}
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: "2", memory: 1Gi}
+          readinessProbe:
+            exec:
+              command: ["buildctl", "--addr", "unix:///lab-socket/buildkitd.sock", "debug", "workers"]
+            timeoutSeconds: 4
+            periodSeconds: 5
+          volumeMounts:
+            - {name: socket, mountPath: /lab-socket}
+            - {name: cache, mountPath: /home/user/.local/share/buildkit}
+        {{- end }}
       volumes:
+        {{- if eq $name "python" }}
+        - {name: socket, emptyDir: {}}
+        - {name: cache, emptyDir: {}}
+        {{- end }}
         {{- if $controller }}
         - name: admin
           secret: {secretName: lab-admin, defaultMode: 0440}

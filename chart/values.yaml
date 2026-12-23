@@ -5,3 +5,4 @@ images:
   env-app: env-app:lab
   java: env-java:lab
   python: python:lab
+builderImage: env-builder:lab
